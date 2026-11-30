@@ -1,0 +1,196 @@
+# Changelog
+
+All notable changes are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.6.0] - 2026-11-30
+
+### Added
+- **Files copy when you paste, not when you copy.** Copying files or folders on one PC only
+  tells the other PC what is available. On Windows they appear on its clipboard right away, and
+  pressing Ctrl+V in Explorer pulls each file straight from the other PC into the folder you
+  paste in (Explorer shows its own progress too). Nothing is sent if you never paste, and the
+  files are not kept in a temporary folder. Copying something else makes the old files
+  unavailable. Needs 0.6 on both PCs; a Mac or Linux PC receiving files still fetches them at once.
+- **Transfer progress outside the app:** a small panel at the bottom-right of the screen shows
+  pictures and files moving, on both PCs, even when the FlowKVM window is closed. It never takes
+  the keyboard focus.
+
+### Changed
+- Copied text reaches the other PC faster (within about a tenth of a second): Macs check the
+  clipboard every 100 ms instead of 300 ms, Linux every 250 ms, and the settle delay is 50 ms at most.
+
+## [0.5.1] - 2026-11-30
+
+### Fixed
+- Crossing to another PC only worked when the pointer happened to land on the very last pixel
+  of the screen; a normal, quick push past the edge did nothing. Windows reports the pointer
+  past the edge before clipping it; FlowKVM now uses that.
+- The pointer could bounce straight back about 50 ms after crossing: the small backward twitch
+  of a mouse when the hand stops counted as going home. Right after a switch, going back now
+  needs a deliberate move.
+- **Swap** started on the PC being controlled could unpair the two PCs ("removed this PC"). Both
+  PCs now drop the connection before changing roles, and a PC only forgets a pairing when the
+  other one keeps refusing it for a while.
+- Screen layout: a crossing could show as turned off "by itself" when a screen was moved
+  against an edge that had been turned off in an older arrangement. Only crossings turned off
+  as a pair stay off; leftovers are cleaned up the next time you Apply.
+
+### Changed
+- "Looking for PCs" searches for 15 seconds, then shows what it found and a **Look again**
+  button. PCs that start FlowKVM later still appear by themselves.
+
+## [0.5.0] - 2026-11-30
+
+### Added
+- **Arrange each screen on its own.** In Screen layout, drag one screen of another PC to put it
+  anywhere (for example a Mac's two screens on both sides of this PC), or drag the PC's name to
+  move all its screens. The pointer moves between that PC's screens the way they are arranged.
+- Screens are shown and crossed in real pixels, so a Mac's Retina screen has its true size next
+  to a Windows screen and the pointer keeps the same speed on every screen.
+- **Reach screens across gaps** (Screen layout): moving off an edge also reaches the nearest
+  screen that lines up with it further away, such as a laptop below two monitors that only
+  touches one of them.
+- **Pointer highlight**: a brief ring shows where the pointer is when it arrives on a PC
+  (Settings → Keyboard and mouse → Highlight the pointer).
+- **Swap** (Home, or the PC's menu in Devices): reverse who controls whom in one click. Both PCs
+  switch roles and reconnect; the pairing stays. Needs 0.5 on both PCs.
+
+### Changed
+- Lower and steadier latency over Wi-Fi: FlowKVM's packets are marked as interactive (sent from
+  Wi-Fi's priority queue), a PC being controlled keeps its Wi-Fi radio awake while in use, and
+  after a network hiccup the pointer jumps to where it should be instead of replaying old moves.
+
+### Fixed
+- With a Mac sharing its keyboard and mouse, the pointer could bounce straight back from the
+  other PC. The Mac now reads mouse movement directly while another PC has control.
+- After a disconnect on one PC, the other no longer shows "Connecting…" forever; it shows
+  "Disconnected". Disconnecting on the PC that shares its keyboard also keeps the other one
+  disconnected instead of reconnecting at once.
+
+## [0.4.1] - 2026-11-30
+
+### Fixed
+- macOS: FlowKVM quit at launch. Its data folder was relative to the folder it was started in,
+  which is the read-only `/` for apps opened from Finder. Data now lives in
+  `~/Library/Application Support/FlowKVM` on macOS and `~/.config/flowkvm` on Linux.
+- If FlowKVM can't start, it now says why (and where its data folder is) instead of crashing.
+
+## [0.4.0] - 2026-11-30
+
+### Added
+- **macOS and Linux.** A Mac can control other PCs and be controlled; so can a Linux PC on X11.
+  Under Wayland a Linux PC can be controlled (through a virtual input device) but can't yet
+  control others. Mac builds are a universal app (`.dmg`); Linux gets a `.deb` (sets up
+  `/dev/uinput` access) and an AppImage. One release now contains all three systems.
+- Home shows a **Finish setting up this PC** checklist when the system still needs a permission
+  (macOS Accessibility and Input Monitoring, Linux uinput), with buttons to the right settings.
+- **Add a PC** gives Mac and Linux visitors the right download and setup steps.
+- Pairing keys are encrypted at rest on macOS and Linux too (ChaCha20-Poly1305, key file only the
+  user can read).
+- **Protocol 2, the groundwork for macOS and Linux.** Keys travel as physical-key codes (USB HID)
+  instead of Windows codes, so any OS can type them with its own keyboard layout. PCs on 0.4 and
+  PCs on 0.3 still connect: they agree on protocol 1 and keys are converted on the way.
+- Caps Lock, Num Lock and Scroll Lock follow you: the PC you move to switches its lock keys to
+  match this one.
+- Settings → Keyboard and mouse → **Ctrl and Cmd on a Mac**: swap Ctrl and Cmd when controlling a
+  Mac (on by default), so Ctrl+C here is Cmd+C there.
+- Each PC tells the other which OS it runs and what it can do, so the app can explain problems
+  such as a missing macOS permission.
+
+### Changed
+- When control returns, held modifier keys are released after the other keys, so no stray
+  shortcut fires on the other PC.
+- AltGr no longer forwards Windows' extra Left Ctrl; the receiving PC produces AltGr itself.
+
+### Fixed
+- A picture or file the other PC refused (over its size limit) no longer shows as sent when it
+  was small enough to go out before the refusal arrived.
+
+## [0.3.1] - 2026-11-29
+
+### Added
+- Published beyond GitHub: a website (https://fabwaseem.github.io/flowkvm/), a Scoop bucket in
+  this repository, winget (`AnjumLabs.FlowKVM`, first version in review) and a Chocolatey package.
+  CI publishes every release to all of them; see docs/DISTRIBUTION.md.
+
+### Changed
+- Scoop installs leave updates to `scoop update flowkvm` instead of installing a second copy.
+- Publisher is now Anjum Labs (by fabwaseem, https://fabwaseem.com) in the installer, Windows'
+  installed-apps list and every package.
+
+## [0.3.0] - 2026-11-29
+
+### Added
+- **Shared clipboard for pictures and files**: copy a screenshot, a picture or files and folders in
+  Explorer on one PC, press Ctrl+V on the other. Pictures keep transparency and also paste into
+  apps that only understand bitmaps; spreadsheets keep both the picture and the text. Files stream
+  in the background on a second encrypted connection (input never waits), with progress in the
+  corner, a size limit (default 1 GB) and a "Show files" shortcut. Settings → Clipboard turns
+  pictures and files on or off. Needs 0.3+ on both PCs; text keeps working with older versions.
+- **Add a PC**: install FlowKVM on another PC from this one. The dialog shows a short link; the
+  other PC opens it in any browser and downloads the installer straight from this PC (no internet
+  needed). The dialog follows the download and offers **Connect** as soon as FlowKVM runs there.
+  The installer now keeps a copy of itself next to the app for this, and opens TCP 47802 (private
+  networks only) in Windows Firewall.
+
+### Changed
+- Connecting needs no code any more: the other PC shows **Accept / Decline** and one click
+  connects. Pairing is bound to each PC's certificate, and both dialogs show the same six-digit
+  security number to compare.
+- Declining a connection is shown on the PC that asked, right away.
+
+## [0.2.1] - 2026-11-29
+
+### Changed
+- Updates download in the background and verify before offering **Restart to update** (in the
+  window, the sidebar, the tray and a Windows notification); "What's new" is shown after the
+  restart. Checks run soon after start, every 2 hours and when the window is opened, retry after
+  network errors, and time out instead of hanging.
+
+### Fixed
+- Forgetting a PC now removes the pairing on both PCs. A PC that is no longer recognised stops
+  reconnecting instead of filling the other PC with "Rejected unpaired device" notifications, and
+  that notification is limited to once per address every 10 minutes.
+
+## [0.2.0] - 2026-11-29
+
+### Added
+- Automatic connection flow: every PC lists the others on the network (Home → Connect a PC).
+  Click **Connect**, choose whose keyboard and mouse to use, and type the code that appears on the
+  other PC. No host/client role to set up: roles are assigned, and switched, automatically.
+- The other PC is prompted by itself (window comes to the front) when someone connects to it; a PC
+  can also ask another to share its keyboard and mouse.
+- Desktop or laptop detection, shown with matching device artwork.
+- `flowkvmd` interactive commands: `nearby`, `connect`, `accept`, `decline`, `cancel`, `status`.
+- `scripts/dev.ps1` and `scripts/peer.ps1` to run and test the app next to an installed copy.
+
+### Changed
+- New desktop UI in the Windows 11 style: Mica window backdrop, navigation pane, settings cards
+  that apply immediately (no Save button), light and dark themes following Windows, a live
+  connection view on Home, and a code entry that accepts typing and pasting.
+- Discovery beacons v2 (role, device kind, invites). Hosts still send v1 beacons for 0.1 clients.
+- Manual pairing (Devices → Advanced → Connect manually) also switches roles automatically.
+- Every push to `main` that passes CI is released automatically (next patch version unless the
+  version was bumped); no tags or separate release step.
+
+## [0.1.0] - 2026-11-29
+
+First public release.
+
+### Added
+- Rust input engine: low-level hooks, `SendInput` injection, multi-monitor edge switching,
+  ownership-at-press routing, watchdog and release-all on every disconnect path.
+- TLS 1.3 transport with SPAKE2 pairing and HMAC authentication; DPAPI-protected secrets.
+- Tauri desktop app: dashboard, screen arrangement editor, devices, diagnostics, settings, tray.
+- Wi-Fi low-latency mode and power-throttling opt-out.
+- Automatic updates: installed copies check GitHub Releases, verify the signature and install
+  new versions from Settings → Updates or the tray.
+- "Bridge" logo and wordmark: app icon (with a small-size cut for 16–48 px), sidebar lockup,
+  favicon; brand guidelines in docs/BRAND.md.
+- `flowkvmd` headless daemon, `flowkvm-bench` and `flowkvm-protocol-test` tools.
+- Continuous integration and automatic signed releases; MIT license, contributing guide,
+  security policy, issue templates.
