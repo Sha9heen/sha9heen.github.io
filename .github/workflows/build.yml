@@ -47,20 +47,26 @@ jobs:
       release: ${{ steps.s.outputs.release }}
     steps:
       - name: Token present
+        id: token
         env:
           T: ${{ secrets.SOURCE_TOKEN }}
+          EVENT: ${{ github.event_name }}
         run: |
-          if [ -z "$T" ]; then
-            echo "::error title=SOURCE_TOKEN missing::Add a fine-grained token with Contents: read-only on fabwaseem/flowkvm-src as the SOURCE_TOKEN secret."
-            exit 1
-          fi
+          if [ -n "$T" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+          msg="Add a fine-grained token with Contents: read-only on fabwaseem/flowkvm-src as the SOURCE_TOKEN secret."
+          # Scheduled checks stay quiet until it is set up; a manual run says what is missing.
+          if [ "$EVENT" = "schedule" ]; then echo "::notice title=SOURCE_TOKEN missing::$msg"; exit 0; fi
+          echo "::error title=SOURCE_TOKEN missing::$msg"; exit 1
       - uses: actions/checkout@v7
+        if: steps.token.outputs.ok == 'true'
         with:
           repository: ${{ vars.SOURCE_REPO || 'fabwaseem/flowkvm-src' }}
           ref: ${{ inputs.ref || 'main' }}
           token: ${{ secrets.SOURCE_TOKEN }}
           path: src
       - id: s
+        if: steps.token.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
