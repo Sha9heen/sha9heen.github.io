@@ -220,6 +220,8 @@ jobs:
           for n in assets:
               if n.endswith("-setup.exe"):
                   add(["windows-x86_64", "windows-x86_64-nsis"], n)
+              elif n.endswith(".msi"):
+                  add(["windows-x86_64-msi"], n)
               elif n.endswith(".app.tar.gz"):
                   add(["darwin-aarch64", "darwin-x86_64", "darwin-aarch64-app", "darwin-x86_64-app"], n)
               elif n.endswith(".AppImage"):
