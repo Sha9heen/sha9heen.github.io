@@ -298,7 +298,7 @@ jobs:
             mkdir -p "src-tauri/gen/apple/Externals/arm64/$c"
             cp "$lib" "src-tauri/gen/apple/Externals/arm64/$c/libapp.a"
           done
-          sed -i '' -E 's/shellScript = "[^"]*xcode-script[^"]*";/shellScript = "true";/' "$project/project.pbxproj"
+          sed -i '' -E 's/shellScript = ".*xcode-script.*";/shellScript = "true";/' "$project/project.pbxproj"
           grep -q 'xcode-script' "$project/project.pbxproj" && { echo "couldn't disable the Rust build step"; exit 1; }
           xcodebuild -project "$project" -scheme "$scheme" -configuration release -sdk iphoneos \
             -destination "generic/platform=iOS" -archivePath build/app.xcarchive archive \
