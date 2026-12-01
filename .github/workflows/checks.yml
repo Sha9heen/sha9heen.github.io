@@ -199,11 +199,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
-      - name: Android NDK
+      - name: Android NDK (already on the runner)
         run: |
-          sdkmanager --install "ndk;27.1.12297006" > /dev/null
-          echo "NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
+          ndk="${ANDROID_NDK_LATEST_HOME:-}"
+          [ -d "$ndk" ] || ndk="$ANDROID_HOME/ndk/$(ls "$ANDROID_HOME/ndk" | sort -V | tail -1)"
+          echo "NDK_HOME=$ndk" >> "$GITHUB_ENV"
+          echo "Using $ndk"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
@@ -289,6 +290,16 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string 'FlowKVM Remote connects to your PCs on this network.'" "$plist" || true
           project=$(ls -d src-tauri/gen/apple/*.xcodeproj | head -1)
           scheme=$(basename "$project" .xcodeproj)_iOS
+          # Tauri's "Build Rust Code" step only works under `tauri ios build`, which requires
+          # signing: build the Rust library here and let Xcode skip that step.
+          cargo build --manifest-path src-tauri/Cargo.toml --release --lib --target aarch64-apple-ios
+          lib=$(ls src-tauri/target/aarch64-apple-ios/release/lib*.a | head -1)
+          for c in release Release; do
+            mkdir -p "src-tauri/gen/apple/Externals/arm64/$c"
+            cp "$lib" "src-tauri/gen/apple/Externals/arm64/$c/libapp.a"
+          done
+          sed -i '' -E 's/shellScript = "[^"]*xcode-script[^"]*";/shellScript = "true";/' "$project/project.pbxproj"
+          grep -q 'xcode-script' "$project/project.pbxproj" && { echo "couldn't disable the Rust build step"; exit 1; }
           xcodebuild -project "$project" -scheme "$scheme" -configuration release -sdk iphoneos \
             -destination "generic/platform=iOS" -archivePath build/app.xcarchive archive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" ARCHS=arm64
