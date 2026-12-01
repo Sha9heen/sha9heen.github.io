@@ -221,6 +221,7 @@ jobs:
         run: |
           npm ci
           npx tauri android init --ci
+          npx tauri icon app-icon.png
           npx tauri android build --apk --ci
       - name: Sign the APK
         # ANDROID_KEYSTORE_B64 (base64 of a .jks), ANDROID_KEYSTORE_PASSWORD and
@@ -286,6 +287,7 @@ jobs:
           brew list xcodegen > /dev/null 2>&1 || brew install xcodegen
           npm ci
           npx tauri ios init --ci
+          npx tauri icon app-icon.png
           plist=$(find src-tauri/gen/apple -name Info.plist -path "*_iOS*" | head -1)
           /usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string 'FlowKVM Remote connects to your PCs on this network.'" "$plist" || true
           project=$(ls -d src-tauri/gen/apple/*.xcodeproj | head -1)

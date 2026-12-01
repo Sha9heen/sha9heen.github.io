@@ -218,6 +218,7 @@ jobs:
         run: |
           npm ci
           npx tauri android init --ci
+          npx tauri icon app-icon.png
           npx tauri android build --apk --ci
       - name: Sign the APK
         # ANDROID_KEYSTORE_B64 (base64 of a .jks), ANDROID_KEYSTORE_PASSWORD and
