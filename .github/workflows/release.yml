@@ -179,6 +179,78 @@ jobs:
           args: ${{ matrix.args }}
           includeUpdaterJson: false
 
+
+  android:
+    name: Build (Android phone app)
+    needs: prepare
+    runs-on: ubuntu-latest
+    # The desktop release never waits on the phone app.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.SOURCE_REPO || 'fabwaseem/flowkvm-src' }}
+          ref: ${{ inputs.sha }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Android NDK
+        run: |
+          sdkmanager --install "ndk;27.1.12297006" > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/mobile/src-tauri
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - name: Build the APK
+        working-directory: apps/mobile
+        run: |
+          npm ci
+          npx tauri android init --ci
+          npx tauri android build --apk --ci
+      - name: Sign the APK
+        # ANDROID_KEYSTORE_B64 (base64 of a .jks), ANDROID_KEYSTORE_PASSWORD and
+        # ANDROID_KEY_ALIAS keep the same signature from build to build, so the app updates in
+        # place. Without them a throwaway key is used: fine for testing, but each build then has
+        # to be uninstalled before installing the next.
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          unsigned=$(find apps/mobile/src-tauri/gen/android -name "*-release-unsigned.apk" | head -1)
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > release.jks
+            alias="${KEY_ALIAS:-flowkvm}"
+          else
+            echo "::notice title=Android signing::No ANDROID_KEYSTORE_B64 secret: signed with a throwaway key."
+            KEYSTORE_PASSWORD=throwaway-pass
+            alias=flowkvm
+            keytool -genkeypair -keystore release.jks -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" \
+              -alias "$alias" -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=FlowKVM Remote test" > /dev/null
+          fi
+          "$tools/zipalign" -f -p 4 "$unsigned" aligned.apk
+          "$tools/apksigner" sign --ks release.jks --ks-pass "pass:$KEYSTORE_PASSWORD" --ks-key-alias "$alias" \
+            --out FlowKVM-Remote.apk aligned.apk
+          "$tools/apksigner" verify FlowKVM-Remote.apk
+          rm -f release.jks
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "v${{ needs.prepare.outputs.version }}" FlowKVM-Remote.apk --clobber --repo "${{ github.repository }}"
+
   finalize:
     name: Update manifest and publish
     needs: [prepare, build]
