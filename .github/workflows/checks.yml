@@ -145,7 +145,14 @@ jobs:
         working-directory: apps/desktop
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
-        run: npx tauri build --config src-tauri/tauri.ci.conf.json
+        # Tauri downloads a GStreamer plugin while bundling, and the download sometimes comes
+        # back corrupt ("hash mismatch"): try again before giving up.
+        run: |
+          for i in 1 2 3; do
+            npx tauri build --config src-tauri/tauri.ci.conf.json && exit 0
+            echo "bundling failed (attempt $i), retrying"; sleep 10
+          done
+          exit 1
       - uses: actions/upload-artifact@v7
         if: inputs.test_builds
         with:
