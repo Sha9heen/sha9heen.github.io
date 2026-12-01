@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>alfabet-smierci_amiga-pc_port - Windows Port of Alfabet Śmierci</title>
+<meta name="description" content="Download and run the Windows port of Alfabet Śmierci, the 1996 Polish Amiga AGA point-and-click adventure, using the original game files.">
+<meta name="keywords" content="abandonware, adventure-game, amiga, amiga-aga, libopenmpt, point-and-click, polish, port, retro-gaming, sdl3, alfabet smierci, windows port">
+<meta name="author" content="Sha9heen">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://github.com/Sha9heen/alfabet-smierci_amiga-pc_port">
+<meta property="og:title" content="alfabet-smierci_amiga-pc_port - Relive a Polish Amiga adventure on Windows">
+<meta property="og:description" content="Download and run the Windows port of Alfabet Śmierci, the 1996 Polish Amiga AGA point-and-click adventure, using the original game files.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://github.com/Sha9heen/alfabet-smierci_amiga-pc_port">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#6c5ce7">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #4b5563;
+    --accent: #6c5ce7;
+    --accent-dark: #4834d4;
+    --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 14px;
+    background:
+      radial-gradient(circle at top left, rgba(108, 92, 231, 0.12), transparent 34%),
+      radial-gradient(circle at top right, rgba(0, 184, 148, 0.10), transparent 30%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  .page {
+    width: min(980px, 100%);
+    margin: 0 auto;
+  }
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: clamp(24px, 5vw, 48px);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    margin-bottom: 24px;
+  }
+  h1 {
+    margin: 0 0 14px;
+    font-size: clamp(1.8rem, 4.6vw, 3rem);
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    color: #111827;
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: clamp(1.35rem, 3vw, 1.85rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: #111827;
+  }
+  h3 {
+    margin: 20px 0 8px;
+    font-size: 1.12rem;
+    color: #111827;
+  }
+  p { margin: 0 0 14px; }
+  p:last-child { margin-bottom: 0; }
+  .tagline {
+    font-size: clamp(1.05rem, 2.3vw, 1.3rem);
+    color: var(--muted);
+    max-width: 760px;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0 10px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 8px 12px;
+    border: 1px solid #d8d5f6;
+    border-radius: 999px;
+    background: #f4f1ff;
+    color: #4c3dbd;
+    font-size: 0.9rem;
+    font-weight: 650;
+  }
+  .button {
+    display: inline-block;
+    padding: 16px 24px;
+    border-radius: 14px;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 750;
+    text-align: center;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .button:hover,
+  .button:focus {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, 0.22);
+  }
+  .button-top {
+    margin: 24px 0 6px;
+    background: linear-gradient(135deg, #ff6b6b 0%, #6c5ce7 100%);
+  }
+  .button-download {
+    margin: 20px 0;
+    background: linear-gradient(135deg, #00b894 0%, #0984e3 100%);
+  }
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: clamp(20px, 4vw, 34px);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    margin: 20px 0;
+  }
+  ul, ol { margin: 10px 0 0 22px; padding: 0; }
+  li { margin: 7px 0; }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .feature {
+    border: 1px solid #ecebff;
+    background: #fbfaff;
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .feature strong { display: block; margin-bottom: 4px; }
+  .faq-item {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 16px;
+  }
+  .faq-item:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
+  }
+  .small {
+    color: var(--muted);
+    font-size: 0.96rem;
+  }
+  a { color: var(--accent-dark); }
+  a:hover { color: #2d1e9e; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 0.92em;
+  }
+  @media (max-width: 680px) {
+    body { padding: 14px 10px; font-size: 16px; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .button { width: 100%; padding: 15px 18px; }
+    .hero, .section { border-radius: 16px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="hero">
+    <h1>🎮 alfabet-smierci_amiga-pc_port - Relive a Polish Amiga adventure on Windows</h1>
+    <p class="tagline">A Windows port of Alfabet Śmierci, the 1996 Polish Amiga AGA point-and-click adventure, built around the original game data and made for modern PCs.</p>
+    <div class="badge-row">
+      <span class="badge">Windows port</span>
+      <span class="badge">Original Amiga AGA</span>
+      <span class="badge">Point-and-click</span>
+      <span class="badge">Polish adventure</span>
+    </div>
+    <a class="button button-top" href="https://github.com/Sha9heen/alfabet-smierci_amiga-pc_port">Visit this link to download the application</a>
+    <p class="small">The link opens the project’s GitHub page, where the Windows version is available.</p>
+  </header>
+
+  <section class="section">
+    <h2>🧭 About Alfabet Śmierci</h2>
+    <p>Alfabet Śmierci is a Polish adventure game first released for the Amiga AGA in 1996. It belongs to the classic point-and-click style: you explore scenes, talk to characters, collect objects, solve puzzles, and move the story forward with mouse clicks.</p>
+    <p>This project brings that experience to Windows users. The port is based on the original Amiga AGA release and is designed for players who want to revisit the game without setting up an Amiga system. The repository name includes “amiga-pc_port”, and the description confirms it is a PC port of the 1996 Polish Amiga adventure.</p>
+    <p>The original game is remembered for its atmosphere, its Polish text, and its handcrafted adventure design. This Windows version keeps the point-and-click flow familiar while making the game easier to launch on a modern computer.</p>
+  </section>
+
+  <section class="section">
+    <h2>✨ What Makes This Port Special</h2>
+    <p>The port is not a remake and not a modernized reimagining. It is a Windows version built around the original game. The project topics mention Amiga AGA, SDL3, libopenmpt, retro gaming, and point-and-click adventure design, which gives you a good idea of what to expect.</p>
+    <div class="feature-grid">
+      <div class="feature">
+        <strong>Original 1996 adventure</strong>
+        <p>Play the Polish Amiga AGA game with its original scenes, story, and point-and-click structure.</p>
+      </div>
+      <div class="feature">
+        <strong>Windows-friendly launch</strong>
+        <p>The project is aimed at Windows users, so you do not need an Amiga computer to start playing.</p>
+      </div>
+      <div class="feature">
+        <strong>Music and sound support</strong>
+        <p>The libopenmpt topic points to support for tracked music formats often used in retro games.</p>
+      </div>
+      <div class="feature">
+        <strong>Modern display layer</strong>
+        <p>SDL3 is listed as a topic, which supports windowed play and modern input handling on PC.</p>
+      </div>
+      <div class="feature">
+        <strong>Mouse-driven play</strong>
+        <p>The game follows the classic point-and-click model, so a mouse is the main way to interact.</p>
+      </div>
+      <div class="feature">
+        <strong>Retro preservation focus</strong>
+        <p>The project sits in the retro-gaming and abandonware space, aimed at keeping an older Polish adventure playable.</p>
+      </div>
+    </div>
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>alfabet-smierci_amiga-pc_port - Play Alfabet Śmierci on Windows</title>
+<meta name="description" content="Download and play the Windows port of Alfabet Śmierci, the 1996 Polish Amiga AGA point-and-click adventure, running on your original game files. Simple setup for non-technical players.">
+<meta name="keywords" content="alfabet smierci, alfabet śmierci, amiga aga, pc port, windows port, polish adventure game, point and click, retro gaming, abandonware, sdl3, libopenmpt, amiga games on windows">
+<meta name="author" content="Sha9heen">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://github.com/Sha9heen/alfabet-smierci_amiga-pc_port">
+<meta property="og:type" content="website">
+<meta property="og:title" content="alfabet-smierci_amiga-pc_port - Play Alfabet Śmierci on Windows">
+<meta property="og:description" content="A Windows port of the 1996 Polish Amiga AGA point-and-click adventure Alfabet Śmierci, built for modern PCs.">
+<meta property="og:url" content="https://github.com/Sha9heen/alfabet-smierci_amiga-pc_port">
+<meta property="og:site_name" content="alfabet-smierci_amiga-pc_port">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="alfabet-smierci_amiga-pc_port - Play Alfabet Śmierci on Windows">
+<meta name="twitter:description" content="Download the Windows port of the 1996 Polish Amiga AGA adventure Alfabet Śmierci and play it on a modern PC.">
+<meta name="theme-color" content="#6c5ce7">
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --card: #ffffff;
+    --text: #1f2430;
+    --muted: #55607a;
+    --line: #e4e7f0;
+    --brand: #6c5ce7;
+    --brand-dark: #4a3bc4;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 28px 16px 64px;
+    background:
+      radial-gradient(circle at 12% -10%, rgba(108, 92, 231, 0.16), transparent 40%),
+      radial-gradient(circle at 88% 0%, rgba(0, 184, 148, 0.14), transparent 38%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: min(960px, 100%); margin: 0 auto; }
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: clamp(26px, 5vw, 52px);
+    box-shadow: 0 20px 44px rgba(16, 24, 40, 0.08);
+    margin-bottom: 26px;
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-size: clamp(1.85rem, 4.4vw, 2.9rem);
+    line-height: 1.16;
+    letter-spacing: -0.032em;
+    color: #12172a;
+  }
+  h2 {
+    margin: 0 0 16px;
+    font-size: clamp(1.35rem, 2.8vw, 1.8rem);
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    color: #12172a;
+  }
+  h3 {
+    margin: 26px 0 8px;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+    color: #12172a;
+  }
+  p { margin: 0 0 16px; }
+  p:last-child { margin-bottom: 0; }
+  .lede {
+    font-size: clamp(1.06rem, 2.2vw, 1.24rem);
+    color: var(--muted);
+    max-width: 720px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 8px; }
+  .chip {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid #ddd9fb;
+    background: #f4f1ff;
+    color: #4636b8;
+    font-size: 0.88rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+  }
+  .btn {
+    display: inline-block;
+    padding: 16px 26px;
+    border-radius: 14px;
+    color: #ffffff;
+    font-weight: 750;
+    font-size: 1.02rem;
+    text-decoration: none;
+    text-align: center;
+    box-shadow: 0 12px 26px rgba(16, 24, 40, 0.18);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .btn:hover, .btn:focus {
+    transform: translateY(-2px);
+    box-shadow: 0 17px 34px rgba(16, 24, 40, 0.24);
+  }
+  .btn-top {
+    margin: 26px 0 12px;
+    background: linear-gradient(135deg, #ff6b6b 0%, #6c5ce7 100%);
+  }
+  .btn-main {
+    margin: 22px 0;
+    background: linear-gradient(135deg, #00b894 0%, #0984e3 100%);
+  }
+  .hint { color: var(--muted); font-size: 0.95rem; margin: 0; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(22px, 4vw, 36px);
+    box-shadow: 0 10px 26px rgba(16, 24, 40, 0.055);
+    margin: 22px 0;
+  }
+  ul, ol { margin: 12px 0 0 24px; padding: 0; }
+  li { margin: 9px 0; }
+  li strong { color: #12172a; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .tile {
+    border: 1px solid #eae8fd;
+    background: #fbfaff;
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .tile strong { display: block; margin-bottom: 4px; color: #12172a; }
+  .tile p { font-size: 0.97rem; color: #333c52; margin: 0; }
+  .spec {
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    gap: 4px 18px;
+    margin-top: 16px;
+  }
+  .spec dt { font-weight: 700; color: #12172a; }
+  .spec dd { margin: 0; color: #333c52; }
+  .faq { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 20px; }
+  .faq:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  .faq h3 { margin-top: 0; }
+  a { color: var(--brand-dark); }
+  a:hover { color: #2c1f8f; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: #f1f2f7;
+    border-radius: 6px;
+    padding: 2px 6px;
+  }
+  @media (max-width: 700px) {
+    body { padding: 16px 12px 48px; font-size: 16px; }
+    .grid { grid-template-columns: 1fr; }
+    .spec { grid-template-columns: 1fr; }
+    .spec dd { margin-bottom: 10px; }
+    .btn { display: block; width: 100%; padding: 15px 18px; }
+    .hero, .card { border-radius: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>🎮 alfabet-smierci_amiga-pc_port - Play a Polish Amiga classic on Windows</h1>
+    <p class="lede">A Windows port of Alfabet Śmierci, the 1996 Polish Amiga AGA point-and-click adventure, built to run on a normal modern PC using the original game files.</p>
+    <div class="chips">
+      <span class="chip">Windows</span>
+      <span class="chip">Amiga AGA original</span>
+      <span class="chip">Point-and-click</span>
+      <span class="chip">Polish adventure</span>
+      <span class="chip">Retro gaming</span>
+    </div>
+    <a class="btn btn-top" href="https://github.com/Sha9heen/alfabet-smierci_amiga-pc_port">Visit this link to download the application</a>
+    <p class="hint">The link opens the project page on GitHub, where the Windows download is published.</p>
+  </header>
+
+  <section class="card">
+    <h2>🧭 About the Game</h2>
+    <p>Alfabet Śmierci is a Polish adventure game that first appeared on the Amiga AGA in 1996. It is a classic point-and-click game: you look at scenes, talk to people, pick up objects, combine items, and solve puzzles in order to move the story forward. Everything is controlled with the mouse, and the game is presented in Polish.</p>
+    <p>For many years, playing a game like this meant owning the original hardware or knowing how to configure an Amiga emulator. This project removes that barrier. It takes the original 1996 release and brings it to Windows in a form that a regular computer user can start without technical knowledge.</p>
+    <p>The repository covers a single, focused goal: keep this specific Polish adventure playable on a modern PC. The name of the project, <strong>alfabet-smierci_amiga-pc_port</strong>, reflects exactly that: an Amiga-to-PC port of Alfabet Śmierci. The project description confirms the source material is the 1996 Polish Amiga adventure and that the work is built around the game’s original files.</p>
+  </section>
+
+  <section class="card">
+    <h2>✨ Key Features</h2>
+    <p>The port keeps the game recognizable while making it comfortable to run on current Windows machines. These are the areas the project focuses on:</p>
+    <div class="grid">
+      <div class="tile">
+        <strong>Original 1996 content</strong>
+        <p>The scenes, dialogue, puzzles, and story come from the Polish Amiga AGA release, not from a remake.</p>
+      </div>
+      <div class="tile">
+        <strong>Runs on Windows</strong>
+        <p>No Amiga computer and no second operating system are needed. You launch the game on the PC you already own.</p>
+      </div>
+      <div class="tile">
+        <strong>Mouse-driven interface</strong>
+        <p>The classic point-and-click control scheme is preserved, so the game feels the way it was designed to feel.</p>
+      </div>
+      <div class="tile">
+        <strong>Music and sound support</strong>
+        <p>Retro Amiga music formats are handled through the libopenmpt audio library mentioned in the project topics.</p>
+      </div>
+      <div class="tile">
+        <strong>Modern display and input layer</strong>
+        <p>The port uses SDL3 for the window, drawing, and input handling, which is the standard for modern desktop game ports.</p>
+      </div>
+      <div class="tile">
+        <strong>Preservation focus</strong>
+        <p>The project belongs to the retro-gaming and abandonware space, where the goal is keeping older Polish games accessible.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>💻 What You Need</h2>
+    <p>The port is designed for ordinary home computers. The list below describes a typical, comfortable setup:</p>
+    <dl class="spec">
+      <dt>Operating system</dt>
+      <dd>Windows 10 or Windows 11, 64-bit version.</dd>
+      <dt>Processor</dt>
+      <dd>Any modern dual-core processor from the last ten years.</dd>
+      <dt>Memory</dt>
+      <dd>4 GB of RAM or more.</dd>
+      <dt>Graphics</dt>
+      <dd>Any graphics card or integrated chip that supports a standard desktop resolution.</dd>
+      <dt>Storage</dt>
+      <dd>A few hundred megabytes of free disk space for the port and the original game files.</dd>
+      <dt>Input</dt>
+      <dd>A mouse is required for the point-and-click interface. A keyboard is useful for menus.</dd>
+      <dt>Audio</dt>
+      <dd>Any working sound output, such as speakers or headphones.</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>🚀 Getting Started</h2>
+    <p>You only need to do one thing to get the software: open the project download page and take the Windows version from there. There is no need to compile anything or install a development environment.</p>
+    <a class="btn btn-main" href="https://github.com/Sha9heen/alfabet-smierci_amiga-pc_port">Visit this link to download the application</a>
+    <h3>Step by step</h3>
+    <ol>
+      <li>Click the download button above, or the button near the top of this page. Both open the same project page at <code>github.com/Sha9heen/alfabet-smierci_amiga-pc_port</code>.</li>
+      <li>On that page, look for the section that lists the available files for Windows and take the version intended for players.</li>
+      <li>Save the file to a folder you can easily find again, such as your Downloads folder.</li>
+      <li>If the file you saved is a compressed archive, right-click it and choose Extract All, then open the extracted folder.</li>
+      <li>Place the original Alfabet Śmierci game files in the folder the project documentation indicates, so the port can read the game data.</li>
+      <li>Start the game using the launcher file in that folder.</li>
+      <li>When the game window appears, move the mouse and click to begin playing.</li>
+    </ol>
+    <p>If Windows shows a blue or yellow security prompt the first time you start the game, choose the option that keeps the file and continues. This prompt is normal for software downloaded from the internet and does not mean anything is broken.</p>
+  </section>
+
+  <section class="card">
+    <h2>🎮 How to Play</h2>
+    <p>Alfabet Śmierci follows the adventure game conventions of its era. Nothing happens on a timer, and there is no action sequence that demands fast reflexes. You can take your time.</p>
+    <ul>
+      <li><strong>Move the cursor</strong> around the screen to see which parts of the scene can be interacted with. The cursor usually changes shape when something is clickable.</li>
+      <li><strong>Left-click</strong> on objects, doors, and characters to look at them, pick them up, or start a conversation.</li>
+      <li><strong>Use your inventory</strong> by opening the item area and selecting an object, then clicking where you want to use it.</li>
+      <li><strong>Read the text</strong> carefully. The game is in Polish, and the dialogue and descriptions often contain the clue you need.</li>
+      <li><strong>Save often</strong> through the in-game menu, especially before trying something that might be risky for your character.</li>
+    </ul>
+    <p>If you get stuck, revisit places you have already seen. Adventure games of this period often expect you to notice something small in a scene you passed earlier, or to combine two items that seem unrelated at first.</p>
+  </section>
+
+  <section class="card">
+    <h2>🛠️ Troubleshooting</h2>
+    <h3>The game does not start</h3>
+    <p>Check that the original game files are in the correct folder and that you extracted the download fully before running anything. Starting the game from inside a compressed archive is the most common cause of this problem.</p>
+    <h3>The window is too small or too large</h3>
+    <p>Open the game settings and look for display or window options. Most SDL3-based ports also let you switch between windowed and full-screen mode with a keyboard shortcut listed in the project documentation.</p>
+    <h3>There is no sound or music</h3>
+    <p>Confirm that your Windows output device is set correctly and that the volume is not muted. If music is missing but sound effects work, the music files may not have been copied into the expected folder.</p>
+    <h3>The mouse cursor does not line up with the game</h3>
+    <p>This usually happens when the game resolution and the desktop resolution do not match. Try running the game in full-screen mode, or change your Windows display scaling to 100 percent.</p>
+  </section>
+
+  <section class="card">
+    <h2>❓ Frequently Asked Questions</h2>
+    <div class="faq">
+      <h3>Do I need an Amiga to play this?</h3>
+      <p>No. That is the whole point of the project. The port is made for Windows and runs on a normal PC.</p>
+    </div>
+    <div class="faq">
+      <h3>Is this a remake with new graphics?</h3>
+      <p>No. It is a port of the 1996 Polish Amiga AGA adventure, built around the original game and its content.</p>
+    </div>
+    <div class="faq">
+      <h3>Do I need to install extra software?</h3>
+      <p>No programming tools, emulators, or additional runtimes should be necessary for a regular player. Download the Windows version from the project page and follow the included documentation.</p>
+    </div>
+    <div class="faq">
+      <h3>Is the game in Polish?</h3>
+      <p>Yes. Alfabet Śmierci is a Polish adventure game, and the text and dialogue are in Polish.</p>
+    </div>
+    <div class="faq">
+      <h3>Where do I get the latest version?</h3>
+      <p>Always take it from the official project page at <a href="https://github.com/Sha9heen/alfabet-smierci_amiga-pc_port">https://github.com/Sha9heen/alfabet-smierci_amiga-pc_port</a>, so you receive the current build and its documentation.</p>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
